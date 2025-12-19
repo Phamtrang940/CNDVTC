@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Internship - Hệ thống Quản lý Thực tập Blockchain</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-dark: #002D58; /* Xanh dương đậm chính */
+            --secondary-blue: #0056b3;
+            --accent-blue: #e3f2fd;
+            --text-main: #333;
+            --sidebar-width: 260px;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; color: var(--text-main); margin: 0; }
+
+        /* --- STYLING CHO TRANG CHỦ (PORTAL) --- */
+        #portal-page {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #004a8f 100%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        }
+        .portal-card {
+            background: white; border-radius: 20px; padding: 40px; box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            max-width: 1000px; width: 90%;
+        }
+        .role-box {
+            border: 2px solid #eee; border-radius: 15px; padding: 30px; text-align: center;
+            transition: all 0.3s ease; cursor: pointer; height: 100%;
+        }
+        .role-box:hover {
+            border-color: var(--secondary-blue); transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .role-icon { font-size: 3.5rem; color: var(--primary-dark); margin-bottom: 20px; }
+        .btn-access {
+            background: var(--primary-dark); color: white; border-radius: 30px;
+            padding: 10px 25px; border: none; font-weight: 600; width: 100%; margin-top: 15px;
+        }
+
+        /* --- STYLING CHO DASHBOARD (STUDENT, SCHOOL, COMPANY) --- */
+        .dashboard-wrapper { display: none; min-height: 100vh; }
+        .sidebar {
+            width: var(--sidebar-width); background: var(--primary-dark); color: white;
+            position: fixed; height: 100vh; padding: 20px 0;
+        }
+        .sidebar-logo { padding: 0 25px 30px; font-size: 1.2rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .nav-link { 
+            color: rgba(255,255,255,0.7); padding: 12px 25px; display: flex; align-items: center; 
+            text-decoration: none; transition: 0.3s;
+        }
+        .nav-link:hover, .nav-link.active { color: white; background: rgba(255,255,255,0.1); border-left: 4px solid #fff; }
+        .nav-link i { margin-right: 15px; width: 20px; }
+.main-content { margin-left: var(--sidebar-width); padding: 30px; width: calc(100% - var(--sidebar-width)); }
+        
+        .stat-card { background: white; border-radius: 12px; padding: 20px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .bc-status { font-size: 0.75rem; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 10px; font-weight: bold; }
+        
+        .table-custom thead { background: var(--accent-blue); }
+        .progress { height: 8px; border-radius: 5px; }
+        
+        /* Blockchain Animation */
+        .blockchain-pulse {
+            width: 10px; height: 10px; background: #22c55e; border-radius: 50%;
+            display: inline-block; margin-right: 5px; box-shadow: 0 0 0 rgba(34, 197, 94, 0.4);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+    </style>
+</head>
+<body>
+
+    <div id="portal-page">
+        <div class="portal-card">
+            <div class="text-center mb-5">
+                <h1 class="fw-bold" style="color: var(--primary-dark)">SMART INTERNSHIP</h1>
+                <p class="text-muted">Hệ thống quản lý thực tập minh bạch trên nền tảng Blockchain & AI</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="role-box" onclick="showDashboard('student')">
+                        <i class="fas fa-user-graduate role-icon"></i>
+                        <h4>SINH VIÊN</h4>
+                        <p class="small text-muted">Báo cáo thực tập, quản lý CV số và xác thực minh chứng.</p>
+                        <button class="btn-access">Đăng nhập</button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="role-box" onclick="showDashboard('school')">
+                        <i class="fas fa-university role-icon"></i>
+                        <h4>NHÀ TRƯỜNG</h4>
+                        <p class="small text-muted">Giám sát toàn diện, quản lý doanh nghiệp và giảng viên.</p>
+                        <button class="btn-access">Đăng nhập</button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="role-box" onclick="showDashboard('company')">
+                        <i class="fas fa-building role-icon"></i>
+                        <h4>DOANH NGHIỆP</h4>
+                        <p class="small text-muted">Đăng tuyển thực tập và đánh giá nhân sự bằng AI.</p>
+                        <button class="btn-access">Đăng nhập</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="student-dashboard" class="dashboard-wrapper">
+        <div class="sidebar">
+<div class="sidebar-logo"><i class="fas fa-link me-2"></i> SMART INTERNSHIP</div>
+            <a href="#" class="nav-link active"><i class="fas fa-home"></i> Tổng quan</a>
+            <a href="#" class="nav-link"><i class="fas fa-book"></i> Nhật ký (Logbook)</a>
+            <a href="#" class="nav-link"><i class="fas fa-file-contract"></i> Minh chứng Blockchain</a>
+            <a href="#" class="nav-link"><i class="fas fa-user-circle"></i> Hồ sơ cá nhân (CV)</a>
+            <a href="#" class="nav-link mt-5" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+        </div>
+        <div class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Chào bạn, Nguyễn Văn A</h2>
+                <div class="bc-status"><span class="blockchain-pulse"></span> Blockchain Node: Connected</div>
+            </div>
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-muted small">Tiến độ thực tập</div>
+                        <div class="h3 fw-bold">75%</div>
+                        <div class="progress mt-2"><div class="progress-bar bg-primary" style="width: 75%"></div></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-muted small">Tuần thực tập</div>
+                        <div class="h3 fw-bold">06/08</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-muted small">Minh chứng đã xác thực</div>
+                        <div class="h3 fw-bold text-success">12</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="text-muted small">Điểm đánh giá tạm tính</div>
+                        <div class="h3 fw-bold text-info">8.5/10</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <h5 class="mb-4">Nhật ký thực tập tuần hiện tại (Tuần 6)</h5>
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Công việc chính</label>
+                        <textarea class="form-control" rows="3" placeholder="Mô tả công việc đã làm..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Link minh chứng (Drive/GitHub)</label>
+                        <input type="text" class="form-control" placeholder="https://...">
+                    </div>
+<button type="button" class="btn btn-primary" style="background: var(--primary-dark)">
+                        <i class="fas fa-fingerprint me-2"></i> Gửi và Ký số Blockchain
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="school-dashboard" class="dashboard-wrapper">
+        <div class="sidebar">
+            <div class="sidebar-logo">NHÀ TRƯỜNG - QUẢN TRỊ</div>
+            <a href="#" class="nav-link active"><i class="fas fa-chart-pie"></i> Thống kê (Power BI)</a>
+            <a href="#" class="nav-link"><i class="fas fa-users"></i> Quản lý Sinh viên</a>
+            <a href="#" class="nav-link"><i class="fas fa-city"></i> Đối tác Doanh nghiệp</a>
+            <a href="#" class="nav-link"><i class="fas fa-shield-alt"></i> Kiểm định Blockchain</a>
+            <a href="#" class="nav-link mt-5" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+        </div>
+        <div class="main-content">
+            <h2 class="mb-4">Bảng điều khiển Giám sát Thực tập</h2>
+            <div class="row g-4 mb-4">
+                <div class="col-md-8">
+                    <div class="stat-card h-100">
+                        <h5>Biểu đồ tiến độ sinh viên (Real-time)</h5>
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 300px; border-radius: 10px">
+                            <i class="fas fa-chart-line fa-3x text-muted"></i>
+                            <span class="ms-3 text-muted">Tích hợp Power BI API: Phân tích tỉ lệ hoàn thành 300 sinh viên</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card h-100">
+                        <h5>Cảnh báo hệ thống (AI)</h5>
+                        <div class="list-group list-group-flush mt-3">
+                            <div class="list-group-item px-0 text-danger"><i class="fas fa-exclamation-triangle me-2"></i> 15 SV chưa nộp báo cáo tuần 6</div>
+                            <div class="list-group-item px-0 text-warning"><i class="fas fa-clock me-2"></i> 05 SV bị doanh nghiệp phản hồi chậm</div>
+                            <div class="list-group-item px-0 text-success"><i class="fas fa-check-circle me-2"></i> 120 SV đã xác thực QR hoàn thành</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h5>Danh sách sinh viên đang thực tập</h5>
+                <table class="table table-hover mt-3 table-custom">
+                    <thead>
+                        <tr>
+                            <th>MSSV</th>
+                            <th>Họ và Tên</th>
+                            <th>Doanh nghiệp</th>
+                            <th>Tiến độ</th>
+<th>Blockchain Hash</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SV001</td>
+                            <td>Nguyễn Văn A</td>
+                            <td>FPT Software</td>
+                            <td><div class="progress"><div class="progress-bar" style="width: 80%"></div></div></td>
+                            <td><small class="text-muted">0x8f2a...3e12</small></td>
+                            <td><button class="btn btn-sm btn-outline-primary">Chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td>SV002</td>
+                            <td>Trần Thị B</td>
+                            <td>VNG Corp</td>
+                            <td><div class="progress"><div class="progress-bar" style="width: 45%"></div></div></td>
+                            <td><small class="text-muted">0x1c4d...9a0b</small></td>
+                            <td><button class="btn btn-sm btn-outline-primary">Chi tiết</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="company-dashboard" class="dashboard-wrapper">
+        <div class="sidebar">
+            <div class="sidebar-logo">DOANH NGHIỆP - MENTOR</div>
+            <a href="#" class="nav-link active"><i class="fas fa-briefcase"></i> Tuyển dụng</a>
+            <a href="#" class="nav-link"><i class="fas fa-user-check"></i> Đánh giá SV</a>
+            <a href="#" class="nav-link"><i class="fas fa-history"></i> Lịch sử thực tập</a>
+            <a href="#" class="nav-link mt-5" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+        </div>
+        <div class="main-content">
+            <h2 class="mb-4">Quản lý Thực tập sinh tại Doanh nghiệp</h2>
+            <div class="card stat-card border-start border-primary border-4">
+                <div class="d-flex align-items-center">
+                    <div class="me-4"><i class="fas fa-robot fa-3x text-primary"></i></div>
+                    <div>
+                        <h5 class="mb-1">Hỗ trợ bởi AI (Smart Evaluation)</h5>
+                        <p class="text-muted mb-0">Hệ thống AI đang phân tích báo cáo của 10 thực tập sinh để gợi ý nhận xét cho bạn.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <h5>Xác nhận hoàn thành tuần</h5>
+                        <p class="small text-muted">Duyệt minh chứng và ghi nhận vào Blockchain</p>
+                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded mb-2">
+<span>Nguyễn Văn A - Tuần 6</span>
+                            <button class="btn btn-success btn-sm">Duyệt & Ký số</button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                            <span>Trần Thị B - Tuần 6</span>
+                            <button class="btn btn-success btn-sm">Duyệt & Ký số</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDashboard(role) {
+            document.getElementById('portal-page').style.display = 'none';
+            document.querySelectorAll('.dashboard-wrapper').forEach(d => d.style.display = 'none');
+            
+            if(role === 'student') document.getElementById('student-dashboard').style.display = 'flex';
+            if(role === 'school') document.getElementById('school-dashboard').style.display = 'flex';
+            if(role === 'company') document.getElementById('company-dashboard').style.display = 'flex';
+        }
+
+        function logout() {
+            document.querySelectorAll('.dashboard-wrapper').forEach(d => d.style.display = 'none');
+            document.getElementById('portal-page').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
